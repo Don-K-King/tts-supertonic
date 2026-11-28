@@ -1,0 +1,9 @@
+# The image builds from docker/supertonic; a build of the repository root must
+# not upload the checkout's local state either.
+.git
+.venv
+dist
+build
+weights/supertonic-3
+# The artefact store reaches a build only as named contexts, never in the context
+artifact-store

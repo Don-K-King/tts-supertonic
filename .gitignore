@@ -5,3 +5,6 @@
 /docs/
 *.egg-info/
 __pycache__/
+
+# Artefact store: model snapshot and wheels the image bakes, fetched once, never pushed
+/artifact-store/
