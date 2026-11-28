@@ -1,0 +1,30 @@
+# client /metrics contract - Supertonic TTS image (service supertonic-tts), served by the
+# sidecar process metrics_sidecar.py on port 7789 beside `supertonic serve` on 7788.
+# The backend sampler (backend/services/metrics_sampler.py) scrapes this route every
+# metrics_sample_interval_seconds and reads the families below BY NAME.
+# The contract is the set of family names, their TYPE and their unit. Values are
+# examples. `# contract:` lines are comments (the Prometheus text format ignores
+# them) and say when a family must be present:
+#   required         always, from the first scrape on
+#   cgroup           only when cgroup v2 is readable; memory.peak needs kernel >= 5.19
+# CPU image: no GPU families. `supertonic serve` offers no route of its own, so the
+# request/synthesis families of the other TTS images do not exist here; the sampler
+# writes those columns as empty for this target.
+# client_supertonic_up mirrors GET http://127.0.0.1:7788/v1/health: 1 = answered 2xx,
+# 0 = anything else. The sampler files a scrape with up 0 as status "down".
+# contract: required
+# HELP client_supertonic_up 1 when supertonic serve answers its health route, 0 otherwise.
+# TYPE client_supertonic_up gauge
+client_supertonic_up 1.0
+# contract: cgroup
+# HELP client_cgroup_cpu_seconds_total CPU seconds of the container, usage_usec of /sys/fs/cgroup/cpu.stat divided by 1e6.
+# TYPE client_cgroup_cpu_seconds_total counter
+client_cgroup_cpu_seconds_total 4410.75
+# contract: cgroup
+# HELP client_cgroup_memory_bytes Memory of the container now, /sys/fs/cgroup/memory.current.
+# TYPE client_cgroup_memory_bytes gauge
+client_cgroup_memory_bytes 1600000000.0
+# contract: cgroup
+# HELP client_cgroup_memory_peak_bytes Highest memory of the container, /sys/fs/cgroup/memory.peak.
+# TYPE client_cgroup_memory_peak_bytes gauge
+client_cgroup_memory_peak_bytes 2100000000.0

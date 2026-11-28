@@ -1,0 +1,19 @@
+{
+  "note": "What the supertonic-cpu image carries: the baked supertonic-3 snapshot at the revision the store pins (the six files the service cannot start without, the default voice M1, the licence and its paragraph-4a notice, the ten built-in voice styles), the bake and sidecar scripts and the runtime lock.",
+  "entries": [
+    {"path": "/opt/baked-models/supertonic3/onnx", "min_count": 6},
+    {"path": "/opt/baked-models/supertonic3/voice_styles", "min_count": 10},
+    {"path": "/opt/baked-models/supertonic3/onnx/duration_predictor.onnx", "sha256": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"},
+    {"path": "/opt/baked-models/supertonic3/onnx/text_encoder.onnx", "sha256": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff"},
+    {"path": "/opt/baked-models/supertonic3/onnx/vector_estimator.onnx", "sha256": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c"},
+    {"path": "/opt/baked-models/supertonic3/onnx/vocoder.onnx", "sha256": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"},
+    {"path": "/opt/baked-models/supertonic3/onnx/tts.json", "sha256": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09"},
+    {"path": "/opt/baked-models/supertonic3/onnx/unicode_indexer.json", "sha256": "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f"},
+    {"path": "/opt/baked-models/supertonic3/voice_styles/M1.json", "sha256": "e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b"},
+    {"path": "/opt/baked-models/supertonic3/LICENSE", "sha256": "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f"},
+    {"path": "/opt/baked-models/supertonic3/MODEL_NOTICE.txt", "sha256": "9cae29e8f8d5e9704edda9948d819bcd3895e1e966af70527308394ec5e28db0"},
+    {"path": "/usr/local/bin/bake_supertonic.py", "sha256": "76923a412d22ac2bba4cc15fe8c46786652cb84ba88f7b845303a349f933b5d4"},
+    {"path": "/usr/local/bin/metrics_sidecar.py", "sha256": "9396613aa6fc5a33ac7037285d037fa2f434fa4bf4b3f753e4a2ec5512533a87"},
+    {"path": "/tmp/requirements.txt", "sha256": "5ff3237deb3524580a2e46cdf66a566b27fb91697b31de591543313dee19d6a7"}
+  ]
+}

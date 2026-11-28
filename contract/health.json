@@ -1,0 +1,7 @@
+{
+  "path": "/v1/health",
+  "fields": ["status", "voices_loaded"],
+  "metrics_path": "/metrics",
+  "metrics_port": 7789,
+  "note": "The route the compose healthcheck reads; 200 once the model is loaded, 503 while it loads. /metrics is served by the sidecar on its own port, not by supertonic serve."
+}

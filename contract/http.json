@@ -1,0 +1,45 @@
+{
+  "port": 7788,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/v1/health",
+      "status": 200,
+      "fields": ["status", "model", "sample_rate", "version", "voices_loaded"],
+      "note": "status ok once the baked model is loaded (503 with status loading before); voices_loaded counts the built-in and imported styles."
+    },
+    {
+      "method": "GET",
+      "path": "/v1/styles",
+      "status": 200,
+      "fields": ["styles"],
+      "note": "One entry per voice style: the ten built-in M1-M5 / F1-F5 and every imported one."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/audio/speech",
+      "body": {"model": "supertonic-3", "input": "Test.", "voice": "M1", "lang": "en"},
+      "status": 200,
+      "note": "OpenAI-compatible synthesis; answers audio (wav by default). Another model than the loaded one answers 400."
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tts",
+      "body": {"text": "Test.", "voice": "M1", "lang": "en"},
+      "status": 200,
+      "note": "Native synthesis; answers audio (wav by default)."
+    },
+    {
+      "method": "GET",
+      "path": "/docs",
+      "status": 404,
+      "note": "Closed: the Swagger page would load its assets from a CDN."
+    },
+    {
+      "method": "GET",
+      "path": "/redoc",
+      "status": 404,
+      "note": "Closed: the ReDoc page would load its assets from a CDN."
+    }
+  ]
+}
