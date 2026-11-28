@@ -1,0 +1,44 @@
+services:
+  supertonic-tts:
+    build:
+      context: docker/supertonic
+      dockerfile: Dockerfile
+      # Model and Python wheels come from the artefact store
+      # (tools/artifact-store/fetch.py fetches them); the build never downloads.
+      additional_contexts:
+        supertonic-model: artifact-store/supertonic/supertone-supertonic-3-724fb5abbf55
+        supertonic-wheels: artifact-store/python/supertonic-wheels-cp312
+    image: supertonic-cpu:${SUPERTONIC_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    user: "${SUPERTONIC_UID:-1000}:${SUPERTONIC_GID:-1000}"
+    environment:
+      # SUPERTONIC_CACHE_DIR is NOT set here: the image bakes the snapshot to
+      # /opt/baked-models/supertonic3 and points the variable there. Setting it
+      # to a mounted path makes the service look at an empty directory, where
+      # the package refuses to download and the service never turns healthy.
+      SUPERTONIC_CUSTOM_STYLES_DIR: /voices/custom
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      # Styles imported at runtime default into the model directory, which is an
+      # image layer and does not survive a recreate - so they get their own mount.
+      - ./voices/custom:/voices/custom
+    expose:
+      - "7788"
+    networks:
+      speech-net:
+        aliases:
+          - supertonic-tts
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7788/v1/health', timeout=5).read()"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+
+networks:
+  speech-net:
+    external: true

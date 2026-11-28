@@ -1,0 +1,13 @@
+Supertonic model notice
+=======================
+
+This directory holds the model Supertone/supertonic-3 (commit
+724fb5abbf5502583fb520898d45929e62f02c0b) and its ten voice styles M1-M5, F1-F5,
+by Supertone Inc., unmodified.
+
+They are licensed under the BigScience OpenRAIL-M License (version of
+18 August 2022); the full text is the file LICENSE in this directory.
+
+Notice under paragraph 4a of that licence: the model is subject to the
+use-based restrictions of paragraph 5 and Attachment A of the licence. Every
+user of the model, and everyone it is passed on to, must comply with them.

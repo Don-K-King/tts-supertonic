@@ -1,0 +1,6 @@
+# Build tools of our own supertonic wheel (built in the sibling repository
+# tts-supertonic by tools/build-wheel.sh) - never installed into the image.
+# Locked with hashes in requirements-build.txt: setuptools writes its version
+# into the wheel, so another release would give another sha256.
+setuptools
+wheel
