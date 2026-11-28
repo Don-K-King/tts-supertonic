@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Every push runs the repository gate first; a red gate refuses the push.
+set -euo pipefail
+exec "$(git rev-parse --show-toplevel)/tools/check.sh"

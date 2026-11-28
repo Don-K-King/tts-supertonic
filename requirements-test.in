@@ -1,5 +1,0 @@
-# Test tools only - never installed into the image. tools/check.sh installs them,
-# together with the runtime dependencies of pyproject.toml, from the client
-# artefact store with --no-index.
-pytest
-httpx2

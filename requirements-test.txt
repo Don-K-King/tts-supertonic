@@ -1,0 +1,5 @@
+# Test tools only - never installed into the image. tools/check.sh installs them
+# from the uv cache (offline) into the throwaway test venv, the runtime packages
+# beside them from the artefact store.
+pytest==9.2.0
+httpx2==2.16.2
