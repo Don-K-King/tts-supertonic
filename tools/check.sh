@@ -6,7 +6,7 @@
 # the wheel-build tests read the history, which an archive does not carry.
 # The tests run in a throwaway venv of python 3.12 (the image's interpreter): the
 # runtime packages of pyproject.toml [serve] out of this checkout's store
-# (supertonic-wheels-cp312, --no-index), the pinned test tools of
+# (supertonic-wheels-cp312, --no-index), the test tools of the hash lock
 # requirements-test.txt out of the uv cache (offline). supertonic itself is never
 # installed - the tests import the clone's source; the wheel tests get a wheel
 # built from HEAD by tools/build-wheel.sh. A skipped test fails the gate: a
@@ -55,9 +55,9 @@ export UV_OFFLINE=1 UV_NO_CONFIG=1 PYTHONDONTWRITEBYTECODE=1
 PY312="$(uv python find 3.12)" || { echo "python 3.12 missing: uv python install 3.12" >&2; exit 2; }
 "$PY312" -m venv "$VENV"
 VIRTUAL_ENV="$VENV" uv pip install --quiet --no-index --find-links "$WHEELS" -r "$CLONE/pyproject.toml" --extra serve
-VIRTUAL_ENV="$VENV" uv pip install --quiet --find-links "$WHEELS" -r "$CLONE/requirements-test.txt" || {
+VIRTUAL_ENV="$VENV" uv pip install --quiet --require-hashes --find-links "$WHEELS" -r "$CLONE/requirements-test.txt" || {
   echo "the test tools are not in the uv cache: run once with network:" \
-    "uv pip install --python 3.12 --target \"\$(mktemp -d)\" -r requirements-test.txt" >&2
+    "uv pip install --python 3.12 --target \"\$(mktemp -d)\" --require-hashes -r requirements-test.txt" >&2
   exit 2
 }
 if "$VENV/bin/python" -I -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('supertonic') is None)"; then

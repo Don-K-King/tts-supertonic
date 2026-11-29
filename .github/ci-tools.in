@@ -1,0 +1,5 @@
+# The tools the CI job installs on the runner's python (ubuntu-24.04: 3.12,
+# glibc 2.39), with their hashes. Compiled:
+#   uv pip compile --python-version 3.12 --python-platform x86_64-manylinux_2_39 --generate-hashes .github/ci-tools.in -o .github/ci-tools.txt
+ruff==0.17.6
+uv==0.13.10

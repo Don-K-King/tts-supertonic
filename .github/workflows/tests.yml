@@ -1,0 +1,65 @@
+name: tests
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # The runner's system python only carries the tools; the tests run on
+    # python 3.12 (the image's interpreter), which uv installs.
+    runs-on: ubuntu-24.04
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # gitleaks git scans the whole history, and our wheel is rebuilt
+          # from the commit the manifest records.
+          fetch-depth: 0
+      - name: Install ruff, uv and python 3.12
+        # ruff and uv come at the versions and hashes of .github/ci-tools.txt.
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet --require-hashes -r .github/ci-tools.txt
+          "$RUNNER_TEMP/tools/bin/uv" python install 3.12
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSLo "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $archive" | sha256sum -c -
+          mkdir -p bin
+          tar -x -z -f "$archive" -C bin gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Notice - newer gitleaks release
+        # Warns, never fails: a newer upstream release is no defect of this
+        # repository, and a failed lookup must not turn the run red.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          latest="$(gh api repos/gitleaks/gitleaks/releases/latest --jq .tag_name 2>/dev/null)"
+          status=$?
+          if [ "$status" -ne 0 ] || ! printf '%s' "$latest" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::notice::could not look up the latest gitleaks release"
+          elif [ "$latest" != "v${GITLEAKS_VERSION}" ]; then
+            echo "::warning::gitleaks $latest is out, CI pins v${GITLEAKS_VERSION}"
+          fi
+          exit 0
+      - name: Fill the artefact store
+        # The model and the wheels by their pinned URL and sha256 (about
+        # 460 MB), our own wheel rebuilt from its recorded commit and checked
+        # against its pin; the test tools into the uv cache with their hashes.
+        run: |
+          tools/fill-store.sh
+          uv pip install --quiet --python 3.12 --target "$RUNNER_TEMP/test-tools" --require-hashes -r requirements-test.txt
+      - name: Repository gate
+        # Runs offline from here on: the store and the uv cache hold everything.
+        run: tools/check.sh

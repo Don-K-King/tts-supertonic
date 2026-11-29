@@ -1,0 +1,9 @@
+# Test tools only - never installed into the image. tools/check.sh installs the
+# lock requirements-test.txt compiled from this file with --require-hashes,
+# offline from the uv cache, beside the runtime packages of the artefact store.
+# packaging is held at the image lock's version, so the second install leaves
+# every package of the first one as it is. Compiled:
+#   uv pip compile --python-version 3.12 --python-platform x86_64-manylinux_2_39 --generate-hashes requirements-test.in -o requirements-test.txt
+pytest==9.2.0
+httpx2==2.16.2
+packaging==26.3

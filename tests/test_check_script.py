@@ -78,13 +78,19 @@ def test_the_runtime_packages_come_from_the_store_wheelhouse_only():
     assert '"$PY312" -m venv "$VENV"' in code
 
 
-def test_the_test_tools_are_pinned():
+def test_the_test_tools_are_pinned_and_installed_with_their_hashes():
+    """requirements-test.in names exact versions; the gate installs the hash lock
+    compiled from it (tests/test_tool_pins.py checks the lock itself)."""
+
     lines = [
         line.strip()
-        for line in (ROOT / "requirements-test.txt").read_text(encoding="utf-8").splitlines()
+        for line in (ROOT / "requirements-test.in").read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.startswith("#")
     ]
     assert lines and all(re.fullmatch(r"[A-Za-z0-9._-]+==[^\s]+", line) for line in lines), lines
+    installs = re.findall(r'VIRTUAL_ENV="\$VENV" uv pip install[^\n]*', _code(CHECK))
+    tools = installs[1].split()
+    assert "--require-hashes" in tools
 
 
 def test_the_tests_import_the_source_and_the_wheel_tests_get_a_wheel_of_head():
