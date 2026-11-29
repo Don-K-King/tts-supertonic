@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
 # Every push runs the repository gate first; a red gate refuses the push.
+# Then, when present and executable, the machine's own unversioned check
+# .git/hooks-local/pre-push runs with the same arguments and the same refs on
+# stdin; a red result refuses the push too. Nothing of that check is versioned.
 set -euo pipefail
-exec "$(git rev-parse --show-toplevel)/tools/check.sh"
+refs="$(cat)"
+"$(git rev-parse --show-toplevel)/tools/check.sh" </dev/null
+local_hook="$(git rev-parse --git-path hooks-local/pre-push)"
+if [ -f "$local_hook" ] && [ -x "$local_hook" ]; then
+  printf '%s\n' "$refs" | "$local_hook" "$@"
+fi
