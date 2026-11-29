@@ -8,6 +8,7 @@ fails, it never skips.
 
 import importlib.util
 import json
+import re
 import socket
 import threading
 import urllib.request
@@ -64,17 +65,17 @@ def _free_port():
 def test_exposition_from_fake_cgroup(tmp_path):
     families = _parse(sidecar.render(_fake_cgroup(tmp_path), up=1))
 
-    assert families["client_supertonic_up"]["value"] == 1.0
-    assert families["client_cgroup_cpu_seconds_total"]["value"] == 4410.75
-    assert families["client_cgroup_memory_bytes"]["value"] == 1600000000.0
-    assert families["client_cgroup_memory_peak_bytes"]["value"] == 2100000000.0
+    assert families["supertonic_up"]["value"] == 1.0
+    assert families["cgroup_cpu_seconds_total"]["value"] == 4410.75
+    assert families["cgroup_memory_bytes"]["value"] == 1600000000.0
+    assert families["cgroup_memory_peak_bytes"]["value"] == 2100000000.0
 
     # A kernel without memory.peak must read as "not measured", not as a zero peak.
     without_peak = tmp_path / "no-peak"
     without_peak.mkdir()
     families = _parse(sidecar.render(_fake_cgroup(without_peak, peak=False), up=1))
-    assert "client_cgroup_memory_peak_bytes" not in families
-    assert families["client_cgroup_memory_bytes"]["value"] == 1600000000.0
+    assert "cgroup_memory_peak_bytes" not in families
+    assert families["cgroup_memory_bytes"]["value"] == 1600000000.0
 
 
 class _Health(BaseHTTPRequestHandler):
@@ -92,7 +93,7 @@ def test_health_gauge_zero_when_serve_unreachable(tmp_path):
     refused = f"http://127.0.0.1:{_free_port()}/v1/health"
     up = sidecar.probe_health(refused, timeout=1.0)
     assert up == 0
-    assert "client_supertonic_up 0.0\n" in sidecar.render(tmp_path, up)
+    assert "supertonic_up 0.0" in sidecar.render(tmp_path, up).splitlines()
 
     # Control: the same probe gives 1 against a 2xx route and 0 against a 503,
     # so the 0 above is the unreachable case and not a probe that always fails.
@@ -149,3 +150,13 @@ def test_dockerfile_starts_sidecar_and_execs_serve():
     sidecar_at = script.index("python3 /usr/local/bin/metrics_sidecar.py &")
     assert sidecar_at < script.index("exec supertonic serve")
     assert "--port 7788" in script
+
+
+def test_every_family_is_the_services_or_the_containers(tmp_path):
+    """Family names carry no deployment prefix: supertonic_* for the service, cgroup_* for
+    the container (the same cgroup_* names as the other speech services)."""
+
+    families = re.findall(r"(?m)^# TYPE (\S+) \S+$", CONTRACT.read_text(encoding="utf-8"))
+    assert families
+    assert [f for f in families if not re.match(r"(supertonic|cgroup)_[a-z_]+$", f)] == []
+    assert set(families) == set(_parse(sidecar.render(_fake_cgroup(tmp_path), up=1)))

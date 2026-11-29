@@ -1,7 +1,7 @@
 """/metrics of the supertonic image: a second process beside `supertonic serve` (the
 package's server, no route of ours) that reads the container's cgroup v2 files and mirrors GET /v1/health
-as a gauge. Standard library only. The backend sampler reads these families BY NAME -
-contract: tests/fixtures/metrics/supertonic_metrics.txt.
+as a gauge. Standard library only. Clients read these families BY NAME - contract:
+contract/metrics.txt of this repository.
 """
 
 import os
@@ -20,21 +20,21 @@ HEALTH_TIMEOUT_SECONDS = 3.0
 # kernel without memory.peak must read as "not measured", not as an idle container.
 _CGROUP_FAMILIES = (
     (
-        "client_cgroup_cpu_seconds_total",
+        "cgroup_cpu_seconds_total",
         "counter",
         "CPU seconds of the container, usage_usec of /sys/fs/cgroup/cpu.stat divided by 1e6.",
         "cpu.stat",
         lambda text: _usage_usec(text) / 1e6,
     ),
     (
-        "client_cgroup_memory_bytes",
+        "cgroup_memory_bytes",
         "gauge",
         "Memory of the container now, /sys/fs/cgroup/memory.current.",
         "memory.current",
         lambda text: float(text.strip()),
     ),
     (
-        "client_cgroup_memory_peak_bytes",
+        "cgroup_memory_peak_bytes",
         "gauge",
         "Highest memory of the container, /sys/fs/cgroup/memory.peak.",
         "memory.peak",
@@ -63,11 +63,11 @@ def probe_health(url=HEALTH_URL, timeout=HEALTH_TIMEOUT_SECONDS):
 
 
 def render(cgroup_root, up):
-    """Exposition text: client_supertonic_up, then every readable cgroup family."""
+    """Exposition text: supertonic_up, then every readable cgroup family."""
     lines = [
-        "# HELP client_supertonic_up 1 when supertonic serve answers its health route, 0 otherwise.",
-        "# TYPE client_supertonic_up gauge",
-        f"client_supertonic_up {float(up)!r}",
+        "# HELP supertonic_up 1 when supertonic serve answers its health route, 0 otherwise.",
+        "# TYPE supertonic_up gauge",
+        f"supertonic_up {float(up)!r}",
     ]
     for name, kind, help_text, filename, parse in _CGROUP_FAMILIES:
         try:
@@ -107,8 +107,8 @@ def make_server(port, cgroup_root, host="0.0.0.0"):
 
 
 def main():
-    port = int(os.environ.get("CLIENT_SIDECAR_PORT", "7789"))
-    cgroup_root = os.environ.get("CLIENT_CGROUP_ROOT", "/sys/fs/cgroup")
+    port = int(os.environ.get("METRICS_PORT", "7789"))
+    cgroup_root = os.environ.get("CGROUP_ROOT", "/sys/fs/cgroup")
     threading.Thread(target=_health_loop, daemon=True).start()
     server = make_server(port, cgroup_root)
     print(f"[metrics-sidecar] /metrics on :{port}, cgroup {cgroup_root}", flush=True)

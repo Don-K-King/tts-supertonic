@@ -70,7 +70,7 @@ def test_the_ports_are_the_ones_the_image_serves_and_exposes():
     assert re.search(rf"--port {port}\b", text)
     assert re.search(rf"(?m)^EXPOSE {port} {metrics_port}$", text)
     sidecar = SIDECAR.read_text(encoding="utf-8")
-    assert f'"CLIENT_SIDECAR_PORT", "{metrics_port}"' in sidecar
+    assert f'"METRICS_PORT", "{metrics_port}"' in sidecar
     assert f'HEALTH_URL = "http://127.0.0.1:{port}{_json("health.json")["path"]}"' in sidecar
 
 
