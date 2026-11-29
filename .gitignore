@@ -2,7 +2,9 @@
 /dist/
 /build/
 /.venv/
-/docs/
+# Local documents stay out of git; only the service runbook is versioned
+/docs/*
+!/docs/betrieb.md
 *.egg-info/
 __pycache__/
 
