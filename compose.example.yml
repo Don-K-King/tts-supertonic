@@ -11,6 +11,8 @@ services:
     image: supertonic-cpu:${SUPERTONIC_IMAGE_TAG:-local}
     restart: unless-stopped
     user: "${SUPERTONIC_UID:-1000}:${SUPERTONIC_GID:-1000}"
+    security_opt:
+      - no-new-privileges:true
     environment:
       # SUPERTONIC_CACHE_DIR is NOT set here: the image bakes the snapshot to
       # /opt/baked-models/supertonic3 and points the variable there. Setting it
