@@ -2,4 +2,4 @@
 # installs the lock requirements.txt compiled from it, out of the artefact
 # store (tools/artifact-store/lock-supertonic.sh). supertonic itself is our
 # own build of upstream 1.3.1 (this repository), not PyPI's.
-supertonic[serve]==1.3.1+client.1
+supertonic[serve]==1.3.1+offline.1

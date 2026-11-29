@@ -587,7 +587,7 @@ def test_pin_wheels_takes_only_a_calendar_day(day):
 
 # --- built_from: our own wheel, built from a commit of this repository, never downloaded ---
 
-OWN_WHEEL = "supertonic-1.3.1+client.1-py3-none-any.whl"
+OWN_WHEEL = "supertonic-1.3.1+offline.1-py3-none-any.whl"
 OWN_BYTES = b"our own wheel"
 
 
@@ -703,7 +703,7 @@ def test_a_present_built_wheel_is_verified_like_any_file(tmp_path):
 def _own_lock(tmp_path, sha256: str) -> Path:
     lock = tmp_path / "requirements.txt"
     lock.write_text(
-        f"numpy==2.5.5 --hash=sha256:{'d' * 64}\nsupertonic==1.3.1+client.1 --hash=sha256:{sha256}\n",
+        f"numpy==2.5.5 --hash=sha256:{'d' * 64}\nsupertonic==1.3.1+offline.1 --hash=sha256:{sha256}\n",
         encoding="utf-8",
     )
     return lock
@@ -774,7 +774,7 @@ def test_a_built_wheel_with_other_bytes_than_the_stored_one_is_refused_with_both
     wheel = tmp_path / "dist" / OWN_WHEEL
     wheel.parent.mkdir()
     wheel.write_bytes(OWN_BYTES)
-    pin = ("1.3.1+client.1", {hashlib.sha256(OWN_BYTES).hexdigest()})
+    pin = ("1.3.1+offline.1", {hashlib.sha256(OWN_BYTES).hexdigest()})
     repo = tmp_path / "repo"
     with pytest.raises(fetch.StoreError) as stopped:
         fetch.built_entry("supertonic", wheel, "c" * 40, pin, target_dir, repo, tmp_path / "requirements-build.txt")

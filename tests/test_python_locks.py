@@ -344,7 +344,7 @@ def test_the_image_lock_carries_no_http_client_and_our_own_supertonic():
     pins = _pins("docker/supertonic/requirements.txt")
     assert not set(pins) & set(NETWORK_CLIENTS), sorted(set(pins) & set(NETWORK_CLIENTS))
     ((version, _marker, _hashes),) = pins["supertonic"]
-    assert re.fullmatch(r"1\.3\.1\+client\.[1-9][0-9]*", version), version
+    assert re.fullmatch(r"1\.3\.1\+offline\.[1-9][0-9]*", version), version
     project = (REPO / "pyproject.toml").read_text(encoding="utf-8")
     assert re.search(rf'(?m)^version = "{re.escape(version)}"$', project), "the lock pins another version than pyproject.toml"
 
@@ -519,7 +519,7 @@ def test_only_a_full_upgrade_moves_the_resolve_day(tmp_path, args, moves):
     script = tools / LOCK_SCRIPT.name
     shutil.copyfile(LOCK_SCRIPT, script)
     (tmp_path / "tools" / "build-wheel.sh").write_text(
-        '#!/bin/sh\necho "/nonexistent/supertonic-1.3.1+client.1-py3-none-any.whl 1 ' + "d" * 64 + '"\n',
+        '#!/bin/sh\necho "/nonexistent/supertonic-1.3.1+offline.1-py3-none-any.whl 1 ' + "d" * 64 + '"\n',
         encoding="utf-8",
     )
     stubs = tmp_path / "bin"

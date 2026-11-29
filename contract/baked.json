@@ -14,6 +14,6 @@
     {"path": "/opt/baked-models/supertonic3/MODEL_NOTICE.txt", "sha256": "9cae29e8f8d5e9704edda9948d819bcd3895e1e966af70527308394ec5e28db0"},
     {"path": "/usr/local/bin/bake_supertonic.py", "sha256": "126d926ff1509164b6eb894593642d0133c1fa07c8aa08c61405054c7ff813a7"},
     {"path": "/usr/local/bin/metrics_sidecar.py", "sha256": "9396613aa6fc5a33ac7037285d037fa2f434fa4bf4b3f753e4a2ec5512533a87"},
-    {"path": "/tmp/requirements.txt", "sha256": "5ff3237deb3524580a2e46cdf66a566b27fb91697b31de591543313dee19d6a7"}
+    {"path": "/tmp/requirements.txt", "sha256": "e12d708aadfdc7fb6d93c684d2034e68bbccc705f7342b3960a8041c741daf7c"}
   ]
 }
