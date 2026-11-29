@@ -5,8 +5,8 @@ same tree at different times gave the same version two different sha256, so
 a re-lock from HEAD could not re-pin the stored wheel. The case builds its
 own history in tmp_path - a copy of the wheel inputs and the build script,
 then an empty commit, a commit touching only a test, and one touching
-README.md, each at its own commit time - so it holds in any clone, a clone
-with a single commit included. Needs uv, python3.12 and the build tools of the
+README.md, each at its own commit time, by an author without an e-mail
+address - so it holds in any clone, a clone with a single commit included. Needs uv, python3.12 and the build tools of the
 build lock: the store folder supertonic-wheels-cp312 (ARTIFACT_STORE, default
 this checkout's artifact-store/) and SUPERTONIC_BUILD_LOCK (default
 docker/supertonic/requirements-build.txt of this checkout); skipped without
@@ -53,9 +53,9 @@ def _env(tmp_path: Path) -> dict[str, str]:
         "GIT_CONFIG_GLOBAL": str(home / "gitconfig"),
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_AUTHOR_NAME": "wheel test",
-        "GIT_AUTHOR_EMAIL": "test@example.invalid",
+        "GIT_AUTHOR_EMAIL": "",
         "GIT_COMMITTER_NAME": "wheel test",
-        "GIT_COMMITTER_EMAIL": "test@example.invalid",
+        "GIT_COMMITTER_EMAIL": "",
         "TMPDIR": str(tmp_path),
     }
 
