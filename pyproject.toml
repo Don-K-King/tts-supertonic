@@ -88,8 +88,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://example.invalid/supertonic"
-Repository = "https://example.invalid/supertonic"
+Homepage = "https://example.invalid/tts-supertonic"
+Repository = "https://example.invalid/tts-supertonic"
 Upstream = "https://github.com/supertone-oss-archive/supertonic-py"
 
 [project.scripts]

@@ -1,12 +1,12 @@
 # ============================================================================
-# client-supertonic-cpu
+# supertonic-cpu
 # ----------------------------------------------------------------------------
-# CPU-only TTS (ONNX Runtime, no CUDA, no GPU reservation). The card already
-# carries three other speech models; adding a fourth model
-# under VRAM pressure is a documented cause of sporadic HTTP 500.
+# CPU-only TTS (ONNX Runtime, no CUDA, no GPU reservation): on a host whose GPU
+# already serves other speech models, a further model under VRAM pressure is a
+# documented cause of sporadic HTTP 500.
 #
 # Model AND voice styles are baked in at BUILD time: the package is our build of
-# supertonic 1.3.1 (sibling repository tts-supertonic, version 1.3.1+client.N),
+# supertonic 1.3.1 (this repository, the version of pyproject.toml),
 # which never downloads - a missing onnx/ file is an error, not a fetch of
 # 403 MB from Hugging Face. Every RUN carries --network=none. The build
 # context is this directory (docker/supertonic), not the repository root -
@@ -75,7 +75,7 @@ ENV SUPERTONIC_MODEL=${SUPERTONIC_MODEL} \
 
 # Proof, not promise: load the baked snapshot with downloads disabled and count
 # the voices. A snapshot that is present but unusable fails the BUILD here
-# instead of the first request.
+# instead of the first synthesis request.
 RUN --network=none python3 -c "\
 from supertonic import TTS; \
 tts = TTS(model='${SUPERTONIC_MODEL}', auto_download=False); \

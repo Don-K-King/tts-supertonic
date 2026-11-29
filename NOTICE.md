@@ -8,7 +8,8 @@
 
 The model and the voice styles are NOT part of this repository. Only their checksum list
 (`weights/supertonic-3.sha256`) and a copy of their licence are kept here; the files themselves live
-in the artefact store of the client build.
+in the artefact store (`tools/artifact-store/manifest.json`, item `supertonic-3`) and reach the
+image only at build time.
 
 Anyone who uses or passes on the model must observe the use restrictions of Attachment A of its
 licence and pass them on (paragraph 4a and 5 of that licence).

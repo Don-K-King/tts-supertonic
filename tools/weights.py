@@ -4,7 +4,7 @@
 
 Every listed file must exist with its size and sha256; extra files are ignored. Exit 0 when all
 match, 1 on any mismatch or missing file (each one named on stderr), 2 on bad usage. The model
-files live in the client artefact store, never in this repository.
+files live in the artefact store, never in this repository.
 """
 
 import hashlib

@@ -1,6 +1,6 @@
 # Upstream
 
-This repository carries the Python package `supertonic` as maintained for client. It descends from
+This repository carries the Python package `supertonic` as maintained here. It descends from
 the upstream release 1.3.1, which is final: upstream archived its repositories on 2026-09-09 and
 announced that development, support and security patches have ended.
 

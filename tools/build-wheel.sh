@@ -10,8 +10,8 @@
 # (dist-info/WHEEL "Generator:"), so "whatever the folder holds" would change the sha256.
 # SOURCE_DATE_EPOCH (the time stamp of every wheel member) is the time of the last commit, up to
 # --commit, that touched an input of the wheel (WHEEL_INPUTS) - not the time of --commit itself: an
-# empty commit or one that only touches tests or tools gave the same version 1.3.1+client.1 another
-# sha256 (measured 66918c6 vs 33dc123, same tree). With umask 022, equal inputs give equal bytes.
+# empty commit or one that only touches tests or tools gave the same version another sha256
+# (measured 66918c6 vs 33dc123, same tree). With umask 022, equal inputs give equal bytes.
 # Prints one line: <wheel path> <size> <sha256>.
 set -euo pipefail
 

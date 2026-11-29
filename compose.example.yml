@@ -8,7 +8,7 @@ services:
       additional_contexts:
         supertonic-model: artifact-store/supertonic/supertone-supertonic-3-724fb5abbf55
         supertonic-wheels: artifact-store/python/supertonic-wheels-cp312
-    image: supertonic-cpu:${SUPERTONIC_IMAGE_TAG:-latest}
+    image: supertonic-cpu:${SUPERTONIC_IMAGE_TAG:-local}
     restart: unless-stopped
     user: "${SUPERTONIC_UID:-1000}:${SUPERTONIC_GID:-1000}"
     environment:
@@ -25,7 +25,7 @@ services:
     expose:
       - "7788"
     networks:
-      speech-net:
+      tts:
         aliases:
           - supertonic-tts
     healthcheck:
@@ -40,5 +40,7 @@ services:
       start_period: 180s
 
 networks:
-  speech-net:
+  # The external network clients reach the service on; create it first.
+  tts:
+    name: ${TTS_NETWORK:-tts}
     external: true

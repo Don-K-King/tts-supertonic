@@ -12,7 +12,7 @@
     {"path": "/opt/baked-models/supertonic3/voice_styles/M1.json", "sha256": "e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b"},
     {"path": "/opt/baked-models/supertonic3/LICENSE", "sha256": "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f"},
     {"path": "/opt/baked-models/supertonic3/MODEL_NOTICE.txt", "sha256": "9cae29e8f8d5e9704edda9948d819bcd3895e1e966af70527308394ec5e28db0"},
-    {"path": "/usr/local/bin/bake_supertonic.py", "sha256": "76923a412d22ac2bba4cc15fe8c46786652cb84ba88f7b845303a349f933b5d4"},
+    {"path": "/usr/local/bin/bake_supertonic.py", "sha256": "126d926ff1509164b6eb894593642d0133c1fa07c8aa08c61405054c7ff813a7"},
     {"path": "/usr/local/bin/metrics_sidecar.py", "sha256": "9396613aa6fc5a33ac7037285d037fa2f434fa4bf4b3f753e4a2ec5512533a87"},
     {"path": "/tmp/requirements.txt", "sha256": "5ff3237deb3524580a2e46cdf66a566b27fb91697b31de591543313dee19d6a7"}
   ]

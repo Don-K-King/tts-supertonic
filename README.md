@@ -1,13 +1,14 @@
-# supertonic (client build)
+# supertonic (offline build)
 
-The Python text-to-speech package `supertonic` 1.3.1 by Supertone Inc., maintained for client after
-upstream archived it. The client image `client-supertonic-cpu` installs the wheel built here.
+The Python text-to-speech package `supertonic` 1.3.1 by Supertone Inc., maintained here after
+upstream archived it, and the CPU image `supertonic-cpu` that serves it (`docker/supertonic/`,
+`compose.example.yml`). The image installs the wheel built from this repository.
 
 | What | Where |
 |---|---|
 | Provenance, deviations from 1.3.1 | `UPSTREAM.md` |
 | Who owns what, model licence | `NOTICE.md`, `LICENSE`, `weights/LICENSE-OpenRAIL-M.txt` |
-| Model checksums (supertonic-3, 26 files) | `weights/supertonic-3.sha256` - the files live in the client artefact store |
+| Model checksums (supertonic-3, 26 files) | `weights/supertonic-3.sha256` - the files live in the artefact store (`tools/artifact-store/`) |
 
 This build has no network path: `download_model` and `supertonic download` refuse, `huggingface-hub`
 is no dependency, and the server has no `/docs` or `/redoc` page. A missing model is an error.

@@ -75,9 +75,9 @@ def main() -> None:
     missing = [name for name in REQUIRED if not (source / name).is_file()]
     if missing:
         raise SystemExit(
-            f"[supertonic-build] the supertonic-model context lacks {missing} - build "
-            "through docker-deployment/build/build-and-push-client-images.sh or a compose "
-            "file that names the artifact-store folder as additional context"
+            f"[supertonic-build] the supertonic-model context lacks {missing} - pass the "
+            "folder that tools/artifact-store/fetch.py contexts supertonic-cpu names as "
+            "build context supertonic-model (compose.example.yml: additional_contexts)"
         )
     # SUPERTONIC_CACHE_DIR names the model directory ITSELF, not its parent
     # (config.py::get_model_cache_dir), so the runtime env var must later point
