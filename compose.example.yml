@@ -4,7 +4,7 @@ services:
       context: docker/supertonic
       dockerfile: Dockerfile
       # Model and Python wheels come from the artefact store
-      # (tools/artifact-store/fetch.py fetches them); the build never downloads.
+      # (tools/fill-store.sh fills it); the build never downloads.
       additional_contexts:
         supertonic-model: artifact-store/supertonic/supertone-supertonic-3-724fb5abbf55
         supertonic-wheels: artifact-store/python/supertonic-wheels-cp312
@@ -21,8 +21,9 @@ services:
       SUPERTONIC_CUSTOM_STYLES_DIR: /voices/custom
       PYTHONUNBUFFERED: "1"
     volumes:
-      # Styles imported at runtime default into the model directory, which is an
-      # image layer and does not survive a recreate - so they get their own mount.
+      # Styles imported at runtime default into the model directory: read-only for
+      # the uid above (the import fails), an image layer for root (lost on a
+      # recreate) - so they get their own mount.
       - ./voices/custom:/voices/custom
     expose:
       - "7788"

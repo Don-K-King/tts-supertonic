@@ -5,7 +5,7 @@ Betriebsleitfaden des Dienstes `supertonic-cpu`: Abbild, Bau, Gewichte, Laufzeit
 ## Abbild
 
 - Rezept `docker/supertonic/Dockerfile`, Build-Kontext ist der Ordner `docker/supertonic`, nicht die Wurzel des Repositorys. Basis `python:3.12-slim`, per Digest festgeschrieben; nur CPU (ONNX Runtime, keine GPU-Reservierung).
-- Das Abbild installiert das Wheel dieses Repositorys (Version aus `pyproject.toml`, heute `1.3.1+offline.1`). Es lädt nie nach: `download_model` und `supertonic download` brechen ab, `huggingface-hub` ist keine Abhängigkeit, die Seiten `/docs` und `/redoc` gibt es nicht (sie laden von einem CDN).
+- Das Abbild installiert das Wheel dieses Repositorys (Version aus `pyproject.toml`, Muster `1.3.1+offline.N`). Es lädt nie nach: `download_model` und `supertonic download` brechen ab, `huggingface-hub` ist keine Abhängigkeit, die Seiten `/docs` und `/redoc` gibt es nicht (sie laden von einem CDN).
 - Modell `supertonic-3` und seine zehn Stimmen `M1`-`M5`, `F1`-`F5` stecken im Abbild unter `/opt/baked-models/supertonic3`. Der Start braucht kein Internet.
 - Zwei Prozesse: `supertonic serve` auf Port `7788` (PID 1) und der Nebenprozess `metrics_sidecar.py` auf Port `7789` mit `GET /metrics` - `supertonic serve` hat keine eigene Messroute.
 
@@ -18,7 +18,7 @@ Der Bau lädt nichts aus dem Internet: jeder `RUN`-Schritt trägt `--network=non
 | `supertonic-model` | der Schnappschuss `supertonic-3` (Eintrag `supertonic-3` in `tools/artifact-store/manifest.json`, gepinnter Commit und sha256 je Datei) |
 | `supertonic-wheels` | ein Wheel je Paket des Hash-Locks `docker/supertonic/requirements.txt`, darunter das eigene Wheel; `pip` installiert mit `--no-index --require-hashes` |
 
-- `tools/artifact-store/fetch.py ensure` füllt den Artefaktspeicher `artifact-store/` (nie im Git, nie im Build-Kontext), `fetch.py contexts supertonic-cpu` nennt die zwei Ordner als Zeilen `name=pfad`. Fehlt ein Kontext, bricht der Bau an dieser Stelle ab und nennt ihn.
+- `tools/fill-store.sh` füllt den Artefaktspeicher `artifact-store/` (nie im Git, nie im Build-Kontext) einmal mit Netz: jede Datei über ihre gepinnte Adresse und sha256, dann das eigene Wheel, gebaut am Commit, den das Manifest nennt, und gegen seinen Pin geprüft. `fetch.py ensure` allein lädt nur und nennt für das eigene Wheel den Baubefehl. `fetch.py contexts supertonic-cpu` nennt die zwei Ordner als Zeilen `name=pfad`. Fehlt ein Kontext, bricht der Bau an dieser Stelle ab und nennt ihn.
 - Der Bau prüft jede der 26 Modelldateien gegen `docker/supertonic/model.sha256` und legt `LICENSE` und den Lizenzhinweis `MODEL_NOTICE.txt` neben das Modell. Danach beweist er am installierten Paket: Modell lädt ohne Netz mit mindestens zehn Stimmen, Version gleich der Lock-Zeile, kein Hugging-Face- oder HTTP-Client installiert, der Download bricht ab, keine Doku-Seiten.
 - Bau-Argumente: `SUPERTONIC_MODEL` (Vorgabe `supertonic-3`) und `SUPERTONIC_REVISION` (der Commit, den der Speicher hält); der Bau bricht ab, wenn das Paket einen anderen Commit pinnt.
 
@@ -49,14 +49,14 @@ docker buildx build --load -f docker/supertonic/Dockerfile \
 | Variable | Wert | Warum |
 |---|---|---|
 | `SUPERTONIC_CACHE_DIR` | nicht setzen | das Abbild setzt sie auf `/opt/baked-models/supertonic3`; sie benennt das Modellverzeichnis selbst. Auf einen gemounteten, leeren Pfad gesetzt, findet der Dienst kein Modell, lädt nicht nach und wird nie gesund |
-| `SUPERTONIC_CUSTOM_STYLES_DIR` | ein Volume, z. B. `/voices/custom` | zur Laufzeit importierte Stimmen; ohne die Variable landen sie im Modellverzeichnis, also in einer Schicht des Abbilds, und sind nach dem Neuerstellen weg |
+| `SUPERTONIC_CUSTOM_STYLES_DIR` | ein Volume, z. B. `/voices/custom` | zur Laufzeit importierte Stimmen; ohne die Variable legt der Dienst sie im Modellverzeichnis ab: mit fester Benutzer-ID (`user: 1000:1000`) ist es schreibgeschützt und der Import schlägt fehl, als root liegen sie in einer Schicht des Abbilds und sind nach dem Neuerstellen weg |
 | `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE`, `HF_DATASETS_OFFLINE`, `HF_HUB_DISABLE_TELEMETRY`, `DO_NOT_TRACK` | `1` | setzt das Abbild selbst; eine Compose-Datei darf sie wiederholen |
 
 Der Container läuft auch mit einer festen Benutzer-ID (`user: 1000:1000`): das Modellverzeichnis ist für alle lesbar.
 
 ## Routen und Gesundheit
 
-- `GET /v1/health` antwortet `200` mit `"status":"ok"`, sobald das Modell geladen ist (`503` während des Ladens), und meldet `version` (heute `1.3.1+offline.1`) und `voices_loaded` (zehn eingebaute plus die importierten). Diese Route liest der Healthcheck.
+- `GET /v1/health` antwortet `200` mit `"status":"ok"`, sobald das Modell geladen ist (`503` während des Ladens), und meldet `version` (die Version aus `pyproject.toml`) und `voices_loaded` (zehn eingebaute plus die importierten). Diese Route liest der Healthcheck.
 - Synthese: `POST /v1/tts` (Felder `text`, `voice`, `lang`, `speed` `0.7`-`2.0`, `steps` `1`-`100`, `response_format` `wav`/`flac`/`ogg`) und `POST /v1/audio/speech` (OpenAI-kompatibel). Alle Routen: [`contract/http.md`](../contract/http.md).
 - `GET /metrics` auf Port `7789`: Erreichbarkeit von `/v1/health` als Messwert und, wo cgroup v2 lesbar ist, CPU und Speicher des Containers ([`contract/metrics.txt`](../contract/metrics.txt)).
 
