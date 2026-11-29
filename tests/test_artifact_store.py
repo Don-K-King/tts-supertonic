@@ -113,7 +113,7 @@ def test_the_store_root_follows_artifact_store(monkeypatch, tmp_path):
     assert fetch.store_root() == tmp_path.resolve()
     monkeypatch.delenv("ARTIFACT_STORE")
     assert fetch.store_root() == REPO / "artifact-store"
-    assert "CLIENT_ARTIFACT_STORE" not in FETCH.read_text(encoding="utf-8")
+    assert set(re.findall(r'"(\w*ARTIFACT_STORE)"', FETCH.read_text(encoding="utf-8"))) == {"ARTIFACT_STORE"}
 
 
 def test_contexts_print_folders_inside_the_given_store(tmp_path):

@@ -19,10 +19,12 @@ Version: `1.3.1+client.N`.
 tools/check.sh
 ```
 
-Builds `.venv` offline from the client artefact store (`CLIENT_ARTIFACT_STORE`, default
-`../product/artifact-store`) and runs every test against the working tree, with the model from
-`SUPERTONIC_TEST_MODEL` (default: the store's supertonic-3 folder). Without a model the model tests
-are skipped with a reason.
+Runs every test in a clean clone of `HEAD`, in a throwaway Python 3.12 venv built offline from
+this checkout's artefact store (`artifact-store/`, filled by `tools/artifact-store/fetch.py ensure`),
+with the model from the store's supertonic-3 folder. A skipped test fails the gate. Run on their
+own, the tests read the store named by `ARTIFACT_STORE` (default `artifact-store/`) and the model
+named by `SUPERTONIC_TEST_MODEL` (default: the supertonic-3 folder of that store); without a model
+the model tests are skipped with a reason.
 
 ## Wheel
 

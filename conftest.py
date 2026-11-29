@@ -1,7 +1,7 @@
-"""Session setup for every test: the model comes from the client artefact store, never a download.
+"""Session setup for every test: the model comes from the artefact store, never a download.
 
-SUPERTONIC_TEST_MODEL names the model snapshot (default: the store folder of the sibling
-product checkout). The session builds its own model directory of symlinks to the snapshot's
+SUPERTONIC_TEST_MODEL names the model snapshot (default: its folder in ARTIFACT_STORE, else in this
+checkout's own artifact-store/). The session builds its own model directory of symlinks to the snapshot's
 files and points SUPERTONIC_CACHE_DIR / SUPERTONIC_CUSTOM_STYLES_DIR at it, so a test that
 creates files writes there and never into the store. Without a snapshot every test that fails on
 the package's download refusal (supertonic.loader.DownloadDisabledError) is reported as skipped
@@ -16,13 +16,9 @@ from pathlib import Path
 import pytest
 
 MODEL_ENV = "SUPERTONIC_TEST_MODEL"
-DEFAULT_MODEL = (
-    Path(__file__).resolve().parent.parent
-    / "product"
-    / "artifact-store"
-    / "supertonic"
-    / "supertone-supertonic-3-724fb5abbf55"
-)
+STORE_ENV = "ARTIFACT_STORE"
+DEFAULT_STORE = Path(__file__).resolve().parent / "artifact-store"
+MODEL_IN_STORE = Path("supertonic") / "supertone-supertonic-3-724fb5abbf55"
 LINKED_DIRS = ("onnx", "voice_styles")
 REQUIRED = (
     "onnx/duration_predictor.onnx",
@@ -38,7 +34,9 @@ _session_dir = None
 
 
 def model_source() -> Path:
-    return Path(os.environ.get(MODEL_ENV) or DEFAULT_MODEL)
+    if os.environ.get(MODEL_ENV):
+        return Path(os.environ[MODEL_ENV])
+    return Path(os.environ.get(STORE_ENV) or DEFAULT_STORE) / MODEL_IN_STORE
 
 
 def model_available() -> bool:

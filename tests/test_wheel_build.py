@@ -1,11 +1,11 @@
 """tools/build-wheel.sh: the wheel's bytes follow its inputs, never the time of the commit built.
 
 66918c6 and 33dc123 hold the same tree (33dc123 is an empty correction commit) at different commit
-times. With SOURCE_DATE_EPOCH taken from the built commit itself they gave 1.3.1+client.1 two
+times. With SOURCE_DATE_EPOCH taken from the built commit itself they gave the same version two
 different sha256, so a re-lock from HEAD could not re-pin the stored wheel. Needs uv, python3.12
-and the build tools of the client build lock: the store folder supertonic-wheels-cp312
-(CLIENT_ARTIFACT_STORE, default ../product/artifact-store) and SUPERTONIC_BUILD_LOCK (default
-../product/docker/supertonic/requirements-build.txt); skipped without them.
+and the build tools of the build lock: the store folder supertonic-wheels-cp312 (ARTIFACT_STORE,
+default this checkout's artifact-store/) and SUPERTONIC_BUILD_LOCK (default
+docker/supertonic/requirements-build.txt of this checkout); skipped without them.
 """
 
 from __future__ import annotations
@@ -19,11 +19,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-CLIENT = ROOT.parent / "product"
-STORE = Path(os.environ.get("CLIENT_ARTIFACT_STORE") or CLIENT / "artifact-store")
+STORE = Path(os.environ.get("ARTIFACT_STORE") or ROOT / "artifact-store")
 BUILD_WHEELS = STORE / "python" / "supertonic-wheels-cp312"
 BUILD_LOCK = Path(
-    os.environ.get("SUPERTONIC_BUILD_LOCK") or CLIENT / "docker" / "supertonic" / "requirements-build.txt"
+    os.environ.get("SUPERTONIC_BUILD_LOCK") or ROOT / "docker" / "supertonic" / "requirements-build.txt"
 )
 SAME_TREE = (
     "66918c658fd64785ca3888963fa5373bf3d4fec0",
@@ -39,7 +38,7 @@ def _missing() -> str | None:
     if shutil.which("uv") is None:
         return "uv not on PATH"
     if not BUILD_WHEELS.is_dir():
-        return f"build tools folder missing: {BUILD_WHEELS} (set CLIENT_ARTIFACT_STORE)"
+        return f"build tools folder missing: {BUILD_WHEELS} (set ARTIFACT_STORE)"
     if not BUILD_LOCK.is_file():
         return f"build lock missing: {BUILD_LOCK} (set SUPERTONIC_BUILD_LOCK)"
     for commit in SAME_TREE:

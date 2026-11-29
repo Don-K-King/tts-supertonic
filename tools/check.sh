@@ -72,7 +72,7 @@ WHEEL="$(TMPDIR="$WORK/tmp" bash "$CLONE/tools/build-wheel.sh" --commit "$HEAD_S
 echo "built $(basename "$WHEEL")"
 
 echo "== pytest"
-(cd "$CLONE" && TMPDIR="$WORK/tmp" ARTIFACT_STORE="$STORE" CLIENT_ARTIFACT_STORE="$STORE" \
+(cd "$CLONE" && TMPDIR="$WORK/tmp" ARTIFACT_STORE="$STORE" \
   SUPERTONIC_TEST_MODEL="$MODEL" SUPERTONIC_WHEEL="$WHEEL" \
   SUPERTONIC_BUILD_LOCK="$CLONE/docker/supertonic/requirements-build.txt" \
   "$VENV/bin/python" -m pytest -q -rs -p no:cacheprovider tests) | tee "$WORK/pytest.out"

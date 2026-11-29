@@ -54,10 +54,9 @@ def test_the_store_is_this_checkouts_own_and_never_a_neighbour():
     code = _code(CHECK)
     assert 'STORE="$ROOT/artifact-store"' in code
     assert ".." not in re.search(r'STORE="[^"]*"', code).group(0)
-    assert "product" not in CHECK.read_text(encoding="utf-8")
-    # The package tests still read their own variables; the gate points each at this store.
-    for variable in ("ARTIFACT_STORE", "CLIENT_ARTIFACT_STORE"):
-        assert re.search(rf'\b{variable}="\$STORE"', code), variable
+    assert "../" not in CHECK.read_text(encoding="utf-8")
+    # One variable names the store, for fetch.py and the package tests alike.
+    assert set(re.findall(r'\b(\w*ARTIFACT_STORE)="\$STORE"', code)) == {"ARTIFACT_STORE"}
     assert 'MODEL="$STORE/supertonic/' in code and 'SUPERTONIC_TEST_MODEL="$MODEL"' in code
 
 
