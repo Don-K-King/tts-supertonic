@@ -12,7 +12,7 @@ upstream archived it, and the CPU image `supertonic-cpu` that serves it (`docker
 
 This build has no network path: `download_model` and `supertonic download` refuse, `huggingface-hub`
 is no dependency, and the server has no `/docs` or `/redoc` page. A missing model is an error.
-Version: `1.3.1+client.N`.
+Version: `1.3.1+offline.N`.
 
 ## Tests
 
