@@ -942,7 +942,9 @@ def _source_git() -> list[str]:
 
 def test_the_built_wheel_comes_from_a_commit_of_this_repository_on_main():
     """Our wheel can be rebuilt: its commit exists here and lies on main, not on
-    a branch that may disappear."""
+    a branch that may disappear. main is origin/main where a remote exists (CI,
+    the gate's clone of the checkout), else the checkout's own main: the
+    checkout carries no remote."""
 
     built = [
         (item["name"], entry)
@@ -952,6 +954,8 @@ def test_the_built_wheel_comes_from_a_commit_of_this_repository_on_main():
     ]
     assert [name for name, _ in built] == ["supertonic-wheels-cp312"], built
     git = _source_git()
+    has_remote = subprocess.run([*git, "rev-parse", "--verify", "--quiet", "origin/main"], capture_output=True)
+    main = "origin/main" if has_remote.returncode == 0 else "main"
     for name, entry in built:
         source = entry["built_from"]
         assert source["repo"] == ".", entry
@@ -959,8 +963,8 @@ def test_the_built_wheel_comes_from_a_commit_of_this_repository_on_main():
         assert subprocess.run([*git, "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True).returncode == 0, (
             f"{name}: commit {commit} is not in this repository"
         )
-        on_main = subprocess.run([*git, "merge-base", "--is-ancestor", commit, "origin/main"], capture_output=True)
-        assert on_main.returncode == 0, f"{name}: commit {commit} is not on origin/main"
+        on_main = subprocess.run([*git, "merge-base", "--is-ancestor", commit, main], capture_output=True)
+        assert on_main.returncode == 0, f"{name}: commit {commit} is not on {main}"
 
 
 def test_the_compose_example_names_the_store_folders():
