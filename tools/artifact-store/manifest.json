@@ -341,15 +341,15 @@
           "size": 80571
         },
         {
-          "path": "supertonic-1.3.1+offline.2-py3-none-any.whl",
+          "path": "supertonic-1.3.1+offline.3-py3-none-any.whl",
           "built_from": {
             "repo": ".",
-            "commit": "bd29f0a6e52722163c7fa58b8df4e52c35c60b0c",
+            "commit": "3ca389d3c0f320637e775163c6a9cc16a89ce635",
             "command": "tools/build-wheel.sh",
             "build_lock": "docker/supertonic/requirements-build.txt"
           },
-          "sha256": "6149fa70f4864000490c185c458162a49fc087a6cbb7fce199185be475f63f7e",
-          "size": 45973
+          "sha256": "2a2faa897f53b7fd419b818d25bb4bb50e2567b6ae786a569287179ad1dc79aa",
+          "size": 45972
         },
         {
           "path": "typing_extensions-4.16.0-py3-none-any.whl",
