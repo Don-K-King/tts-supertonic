@@ -48,7 +48,7 @@ from .config import (
 from .core import Style, UnicodeProcessor
 from .pipeline import TTS
 
-__version__ = "1.3.1+offline.3"
+__version__ = "1.3.1+offline.4"
 
 __all__ = [
     "TTS",
