@@ -28,6 +28,16 @@ snapshot and every wheel the image installs, each by its pinned URL and sha256
 records and checked against its pin. `tools/artifact-store/fetch.py verify` checks the store
 without network; `fetch.py contexts supertonic-cpu` prints the two build contexts.
 
+### Modelle lokal (Deutsch)
+
+| Frage | Antwort |
+|---|---|
+| Wo liegt das Modell? | `artifact-store/supertonic/supertone-supertonic-3-724fb5abbf55/` (26 Dateien), die Wheels unter `artifact-store/python/supertonic-wheels-cp312/`. Revision, Grösse und sha256 jeder Datei stehen in `tools/artifact-store/manifest.json` |
+| Kommt es auf GitHub? | Nie. `/artifact-store/` steht in `.gitignore`; der Ordner bleibt nur in diesem lokalen Checkout |
+| Liegt es lokal vor | Der Docker-Build (`tools/artifact-store/fetch.py contexts supertonic-cpu`, so ruft ihn auch der Build-Daemon auf) nimmt es direkt aus dem Ordner und lädt nichts herunter |
+| Fehlt eine Datei | Derselbe Aufruf lädt genau diese Datei einmal neu von Hugging Face (`Supertone/supertonic-3`; Wheels von PyPI), prüft Grösse und sha256 und legt sie im Ordner ab; ab dann gilt wieder die Zeile darüber. Ausnahme: unser eigenes Wheel hat keine Download-Quelle - fehlt es, bricht der Aufruf mit Exit 1 ab und `tools/fill-store.sh` baut es aus dem gepinnten Commit neu. Eine vorhandene Datei mit falschem sha256 bricht den Build ab und wird nie still überschrieben |
+| Selbst prüfen | `python3 tools/artifact-store/fetch.py status` (vorhanden/fehlend), `verify` (sha256 aller Dateien) |
+
 ## Run
 
 ```sh
