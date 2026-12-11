@@ -33,6 +33,18 @@ docker buildx build --load -f docker/supertonic/Dockerfile \
 
 `compose.example.yml` baut dasselbe mit `additional_contexts` direkt aus dem Speicher dieses Checkouts.
 
+### Modelle lokal
+
+| Frage | Antwort |
+|---|---|
+| Wo liegt das Modell? | `artifact-store/supertonic/supertone-supertonic-3-724fb5abbf55/` (26 Dateien), die Wheels unter `artifact-store/python/supertonic-wheels-cp312/`. Revision, Grösse und sha256 jeder Datei stehen in `tools/artifact-store/manifest.json` |
+| Kommt es auf GitHub? | Nie. `/artifact-store/` steht in `.gitignore`; der Ordner bleibt nur in diesem lokalen Checkout |
+| Liegt es lokal vor | Der Docker-Build (`tools/artifact-store/fetch.py contexts supertonic-cpu`, so ruft ihn auch der Build-Daemon auf) nimmt es direkt aus dem Ordner und lädt nichts herunter |
+| Fehlt eine Datei | Derselbe Aufruf lädt genau diese Datei einmal neu von Hugging Face (`Supertone/supertonic-3`; Wheels von PyPI), prüft Grösse und sha256 und legt sie im Ordner ab; ab dann gilt wieder die Zeile darüber. Ausnahme: das eigene Wheel hat keine Download-Quelle - fehlt es, bricht der Aufruf mit Exit 1 ab und `tools/fill-store.sh` baut es aus dem gepinnten Commit neu. Eine vorhandene Datei mit falschem sha256 bricht den Build ab und wird nie still überschrieben |
+| Selbst prüfen | `python3 tools/artifact-store/fetch.py status` (vorhanden/fehlend), `verify` (sha256 aller Dateien) |
+
+Diese Tabelle steht hier und nicht im `README.md`: das `README.md` ist eine Eingabe des eigenen Wheels (`long_description`), jede Änderung daran verlangt eine neue Version, einen Neubau und einen neuen Pin.
+
 ## Das eigene Wheel
 
 - `tools/build-wheel.sh --commit <40 hex> --build-wheels <ordner> --build-lock docker/supertonic/requirements-build.txt --out <ordner>` baut das Wheel aus `git archive <commit>`, ohne Netz, mit `setuptools` und `wheel` genau aus dem Bau-Lock. Zwei Bauten desselben Stands geben dieselbe sha256; der Zeitstempel kommt vom letzten Commit, der eine Eingabe des Wheels berührt (`supertonic/`, `pyproject.toml`, `README.md`, `NOTICE.md`, `LICENSE`).
